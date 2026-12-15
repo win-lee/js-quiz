@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abgabecode prüfen (Lehrkraft)</title>
+<style>
+  :root {
+    --bg: #0f1220; --bg-card: #181c2f; --bg-code: #0b0e1a;
+    --accent: #d9b60a; --accent-bright: #f7df1e; --accent-warm: #f0b429;
+    --text: #e8eaf6; --text-dim: #9aa0c3; --success: #2ecc71; --error: #e74c3c;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.7;
+  }
+  .container { max-width: 760px; margin: 0 auto; padding: 40px 20px 60px; }
+  h1 { font-size: 1.6rem; margin-bottom: 6px; }
+  h1 span { color: var(--accent-bright); }
+  .sub { color: var(--text-dim); margin-bottom: 24px; font-size: .95rem; }
+  textarea {
+    width: 100%; min-height: 110px; resize: vertical;
+    background: var(--bg-code); color: var(--text);
+    border: 1px solid #262b4a; border-radius: 10px; padding: 12px 14px;
+    font-family: 'Fira Code','Consolas',monospace; font-size: .85rem; outline: none;
+  }
+  textarea:focus { border-color: var(--accent); }
+  .btn {
+    border: none; cursor: pointer; font-family: inherit; font-size: .92rem;
+    padding: 10px 20px; border-radius: 9px; margin-top: 12px;
+  }
+  .btn.primary { background: var(--accent); color: #14140a; font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.15); }
+  .btn.ghost { background: none; color: var(--accent-bright); border: 1px dashed var(--accent); margin-left: 10px; }
+  .btn.ghost:hover { background: rgba(217,182,10,.15); }
+  .card {
+    background: var(--bg-card); border: 1px solid #262b4a; border-radius: 12px;
+    padding: 20px 22px; margin-top: 22px;
+  }
+  .status { font-weight: 700; margin-bottom: 12px; }
+  .status.ok { color: var(--success); }
+  .status.fail { color: var(--error); }
+  table.meta { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+  table.meta td { padding: 5px 10px 5px 0; font-size: .95rem; vertical-align: top; }
+  table.meta td:first-child { color: var(--text-dim); width: 130px; }
+  .pbar { background: var(--bg-code); border: 1px solid #262b4a; border-radius: 999px; height: 14px; overflow: hidden; margin: 6px 0 18px; }
+  .pfill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--success)); border-radius: 999px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    border-radius: 999px; padding: 4px 12px; font-size: .82rem;
+    border: 1px solid #262b4a; background: var(--bg-code);
+  }
+  .pill.done { border-color: var(--success); color: var(--success); }
+  .pill.missing { color: var(--text-dim); }
+  .pill .block { color: var(--accent-bright); font-size: .72rem; }
+  .missing-list { font-size: .9rem; }
+  .missing-list ul { margin: 6px 0 0 22px; }
+  .missing-list li { margin-bottom: 2px; }
+  .note {
+    background: rgba(240,180,41,.08); border-left: 4px solid var(--accent-warm);
+    padding: 12px 16px; border-radius: 0 8px 8px 0; margin-top: 22px; font-size: .88rem;
+  }
+  .note b { color: var(--accent-warm); }
+  a { color: var(--accent-bright); }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Abgabecode <span>prüfen</span> 🧑‍🏫</h1>
+  <p class="sub">Prüfseite für Lehrkräfte zur <a href="https://win-lee.github.io/js-quiz/">JS-Übungsarena</a>. Code hineinkopieren, auf „Prüfen“ klicken, Ergebnis sehen. Läuft komplett lokal, es werden keine Daten gespeichert oder gesendet.</p>
+
+  <textarea id="codein" spellcheck="false" placeholder="Hier den Abgabecode der Schülerin / des Schülers einfügen (beginnt mit JSUEB- ...)"></textarea>
+  <div>
+    <button class="btn primary" id="verify">Prüfen</button>
+    <button class="btn ghost" id="copysum" hidden>Zusammenfassung kopieren</button>
+  </div>
+
+  <div class="card" id="result" hidden></div>
+
+  <div class="note">
+    <b>Ehrlichkeits-Hinweis:</b> Der Code zeigt den Lernstand <b>zum Erzeugungszeitpunkt auf dem Gerät</b> und ist per Prüfsumme gegen
+    nachträgliche Veränderung des Codes geschützt. Ohne Server lässt sich technisch nicht verhindern, dass jemand den Browser-Speicher
+    vor der Code-Erzeugung manipuliert. Gelegentliche Stichproben im Unterricht („Öffne die Arena und zeig mir deinen Fortschritt“)
+    sind daher die sinnvolle Ergänzung.
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* Dasselbe Format wie in der Übungsarena (index.html) */
+const SEED = "4e-js-uebungen-2026";
+const TITLES = [
+  "Servas, Welt!", "Rechenblatt", "Typ-Falle: \"17\" + 1", "Bug-Hunt: kaputtes Programm", "Zähler-Stafette",
+  "Servas + Name", "Geburtsjahr-Rechner", "Euro → Dollar mit toFixed", "Rundungsfamilie", "Kino-Ticketpreis",
+  "Login mit &&", "Reihenfolge-Falle", "Logik-Check: &&, ||, !=", "Würfelsimulator", "Zufalls-Bereich",
+  "Kopf oder Zahl", "Countdown mit for", "Trace-Tabelle", "Summe 1 bis 100 mit while", "Witzmaschine: Nochmal?-Muster",
+  "for oder while?", "Klassenliste", "Einkaufsliste mit push", "Index-Falle", "Zahlen sortieren",
+  "Archiv-Suche", "Notendurchschnitt", "Sechser zählen", "Mini-Quiz mit Punkten", "Abschlussprojekt: Mein kleines Programm"
+];
+const BLOCKOF = [ "A","A","A","A","A","B","B","B","B","C","C","C","C","D","D","D","E","E","E","E","E","F","F","F","F","F","G","G","G","G" ];
+
+function fnv1a(str, seed) {
+  let h = seed >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+function checksum(str) {
+  return fnv1a(str, 2166136261).toString(16).padStart(8, "0") +
+         fnv1a(str.split("").reverse().join(""), 2166136261).toString(16).padStart(8, "0");
+}
+function b64ToUtf8(b64) {
+  const bin = atob(b64);
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+}
+
+function parseCode(raw) {
+  const t = (raw || "").trim().replace(/\s+/g, "");
+  if (!t.startsWith("JSUEB-")) {
+    return { ok: false, msg: "Das ist kein Abgabecode der JS-Übungsarena: Er muss mit JSUEB- beginnen." };
+  }
+  const dot = t.lastIndexOf(".");
+  if (dot < 6) return { ok: false, msg: "Der Code ist unvollständig (Prüfsumme fehlt). Bitte komplett kopieren!" };
+  const body = t.slice(6, dot);
+  const sum = t.slice(dot + 1);
+  if (checksum("JSUEB-" + body + SEED) !== sum) {
+    return { ok: false, msg: "⚠️ Prüfsumme falsch: Der Code wurde verändert oder beim Kopieren beschädigt." };
+  }
+  let b64 = body.replaceAll("-", "+").replaceAll("_", "/");
+  b64 += "=".repeat((4 - b64.length % 4) % 4);
+  let payload;
+  try {
+    payload = JSON.parse(b64ToUtf8(b64));
+  } catch (e) {
+    return { ok: false, msg: "Der Code konnte nicht gelesen werden." };
+  }
+  if (!payload || typeof payload.s !== "string" || !/^[01]{30}$/.test(payload.s)) {
+    return { ok: false, msg: "Die Übungsdaten im Code sind ungültig." };
+  }
+  return { ok: true, p: payload };
+}
+
+let lastSummary = "";
+
+document.getElementById("verify").addEventListener("click", () => {
+  const result = document.getElementById("result");
+  const res = parseCode(document.getElementById("codein").value);
+  const copyBtn = document.getElementById("copysum");
+  lastSummary = "";
+  copyBtn.hidden = true;
+
+  if (!res.ok) {
+    result.hidden = false;
+    result.innerHTML = `<div class="status fail">✗ Code ungültig</div><p>${res.msg}</p>`;
+    return;
+  }
+
+  const p = res.p;
+  const solved = p.s.split("").map(b => b === "1");
+  const done = solved.filter(Boolean).length;
+  const pct = Math.round(100 * done / 30);
+  const missing = solved.map((ok, i) => ok ? null : ("Ü" + (i + 1) + " " + TITLES[i])).filter(Boolean);
+
+  let html = `<div class="status ok">✓ Code gültig</div>`;
+  html += `<table class="meta">
+    <tr><td>Name</td><td><b>${escapeHtml(p.n || "–")}</b></td></tr>
+    <tr><td>Klasse</td><td>${escapeHtml(p.c || "–")}</td></tr>
+    <tr><td>Erzeugt am</td><td>${escapeHtml(p.d || "–")} (Gerätezeit)</td></tr>
+    <tr><td>Gelöst</td><td><b>${done} / 30</b> (${pct} %)</td></tr>
+  </table>`;
+  html += `<div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>`;
+  html += `<div class="grid">`;
+  solved.forEach((ok, i) => {
+    html += `<span class="pill ${ok ? "done" : "missing"}">Ü${i + 1} ${ok ? "✓" : "○"} <span class="block">${BLOCKOF[i]}</span></span>`;
+  });
+  html += `</div>`;
+  if (missing.length) {
+    html += `<div class="missing-list"><b>Noch offen (${missing.length}):</b><ul>` +
+      missing.map(m => `<li>${escapeHtml(m)}</li>`).join("") + `</ul></div>`;
+  } else {
+    html += `<div class="missing-list"><b>🎓 Alles gelöst: alle 30 Übungen!</b></div>`;
+  }
+  result.hidden = false;
+  result.innerHTML = html;
+
+  lastSummary = `Abgabecode JS-Übungsarena\nName: ${p.n || "-"}\nKlasse: ${p.c || "-"}\nErzeugt am: ${p.d || "-"}\nGelöst: ${done}/30 (${pct} %)\nOffen: ${missing.length ? missing.join("; ") : "keine"}`;
+  copyBtn.hidden = false;
+});
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+document.getElementById("copysum").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(lastSummary); }
+  catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = lastSummary;
+    document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); document.body.removeChild(ta);
+  }
+  const b = document.getElementById("copysum");
+  b.textContent = "Kopiert ✓";
+  setTimeout(() => { b.textContent = "Zusammenfassung kopieren"; }, 2000);
+});
+</script>
+</body>
+</html>

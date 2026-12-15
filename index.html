@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS-Übungsarena: 30 Übungen zum Selbst-Prüfen (Kapitel 01–14)</title>
+<style>
+  :root {
+    --bg: #0f1220;
+    --bg-card: #181c2f;
+    --bg-code: #0b0e1a;
+    --accent: #d9b60a;
+    --accent-bright: #f7df1e;
+    --accent-warm: #f0b429;
+    --text: #e8eaf6;
+    --text-dim: #9aa0c3;
+    --success: #2ecc71;
+    --error: #e74c3c;
+    --radius: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+  code {
+    background: var(--bg-code); padding: 1px 7px; border-radius: 5px;
+    color: var(--accent-bright); font-size: .92em;
+  }
+
+  /* ---------- Hero ---------- */
+  header {
+    background: linear-gradient(135deg, #232946 0%, #2b2150 60%, #1a1f3d 100%);
+    padding: 60px 0 40px; text-align: center;
+    border-bottom: 3px solid var(--accent);
+  }
+  header .logo { font-size: 3rem; margin-bottom: 10px; }
+  header h1 { font-size: 2.2rem; margin-bottom: 12px; }
+  header h1 span { color: var(--accent-bright); }
+  header p { color: var(--text-dim); font-size: 1.05rem; max-width: 640px; margin: 0 auto; }
+  .badge {
+    display: inline-block; margin-top: 18px; padding: 8px 18px;
+    background: rgba(119,123,180,.18); border: 1px solid var(--accent);
+    border-radius: 999px; color: var(--accent-bright); font-size: .9rem;
+  }
+  .pwrap { max-width: 420px; margin: 26px auto 0; text-align: left; }
+  .plabel { display: flex; justify-content: space-between; font-size: .85rem; color: var(--text-dim); margin-bottom: 6px; }
+  .plabel b { color: var(--accent-bright); }
+  .pbar { background: #0b0e1a; border: 1px solid #262b4a; border-radius: 999px; height: 14px; overflow: hidden; }
+  .pfill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--success)); border-radius: 999px; transition: width .4s ease; }
+  .howto {
+    margin: 22px auto 0; max-width: 640px; text-align: left;
+    background: rgba(240,180,41,.08); border-left: 4px solid var(--accent-warm);
+    padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: .92rem;
+  }
+
+  /* ---------- Block-Navigation ---------- */
+  .bnav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(15,18,32,.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid #262b4a; padding: 10px 0;
+  }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--bg-card); border: 1px solid #262b4a; border-radius: 999px;
+    padding: 6px 14px; color: var(--text); text-decoration: none; font-size: .85rem;
+    transition: border-color .2s;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip .cnt { color: var(--text-dim); font-size: .78rem; }
+  .chip .cnt b { color: var(--success); }
+
+  /* ---------- Blöcke ---------- */
+  main { padding: 40px 0 30px; }
+  .block {
+    background: var(--bg-card); border: 1px solid #262b4a;
+    border-radius: var(--radius); margin-bottom: 18px; overflow: hidden;
+  }
+  .block-btn {
+    width: 100%; display: flex; align-items: center; gap: 16px;
+    background: none; border: none; cursor: pointer;
+    padding: 20px 24px; text-align: left; color: var(--text);
+    font-size: 1.1rem; font-weight: 600; font-family: inherit;
+    transition: background .2s;
+  }
+  .block-btn:hover { background: rgba(119,123,180,.08); }
+  .block-num {
+    flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent); color: #fff; font-weight: 700;
+  }
+  .block-btn .meta { font-weight: 400; color: var(--text-dim); font-size: .85rem; }
+  .block-btn .arrow { margin-left: auto; transition: transform .3s; color: var(--text-dim); }
+  .block.open .arrow { transform: rotate(180deg); }
+  .block-body { display: none; padding: 0 22px 22px; }
+  .block.open .block-body { display: block; animation: fadeIn .35s ease; }
+  .block-link { font-size: .85rem; margin-bottom: 16px; color: var(--text-dim); }
+  .block-link a { color: var(--accent-bright); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Übungskarten ---------- */
+  .card {
+    background: #141830; border: 1px solid #262b4a; border-radius: 12px;
+    padding: 18px 20px; margin-bottom: 14px; border-left: 4px solid #2a2f52;
+  }
+  .card.done { border-left: 4px solid var(--success); }
+  .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .card-num {
+    flex-shrink: 0; min-width: 46px; height: 30px; padding: 0 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #232946; border-radius: 8px; color: var(--accent-bright);
+    font-weight: 700; font-size: .85rem;
+  }
+  .card-title { font-weight: 600; font-size: 1.02rem; }
+  .stars { color: var(--accent-warm); font-size: .8rem; letter-spacing: 2px; }
+  .typeicon { font-size: .85rem; color: var(--text-dim); }
+  .solved-badge { margin-left: auto; color: var(--success); font-weight: 700; display: none; }
+  .card.done .solved-badge { display: inline; }
+  .task { font-size: .95rem; margin-bottom: 12px; }
+  .task ul { margin: 6px 0 6px 22px; }
+
+  /* ---------- Code-Fenster ---------- */
+  .codewin { border-radius: 10px; overflow: hidden; margin: 12px 0 14px; border: 1px solid #262b4a; }
+  .codetitle {
+    background: #1d2340; padding: 8px 14px; font-size: .8rem; color: var(--text-dim);
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'Fira Code','Consolas',monospace;
+  }
+  .dots { display: flex; gap: 5px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: #e74c3c; }
+  .dots i:nth-child(2) { background: #f0b429; }
+  .dots i:nth-child(3) { background: #2ecc71; }
+  pre.codeblock {
+    background: var(--bg-code); padding: 14px 16px; overflow-x: auto;
+    font-family: 'Fira Code','Consolas',monospace; font-size: .86rem; line-height: 1.6;
+    white-space: pre;
+  }
+
+  /* ---------- Editor & Abgabe ---------- */
+  .editor {
+    width: 100%; min-height: 170px; resize: vertical;
+    background: var(--bg-code); color: var(--text);
+    border: 1px solid #262b4a; border-radius: 10px; padding: 14px 16px;
+    font-family: 'Fira Code','Consolas',monospace; font-size: .88rem; line-height: 1.65;
+    outline: none;
+  }
+  .editor:focus { border-color: var(--accent); }
+  .editor.small { min-height: 90px; }
+  .choices { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 6px; }
+  .choices label {
+    display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
+    background: var(--bg-code); border: 1px solid #262b4a; border-radius: 10px;
+    padding: 10px 14px; font-size: .92rem; transition: border-color .2s;
+  }
+  .choices label:hover { border-color: var(--accent); }
+  .choices input { accent-color: var(--accent); margin-top: 5px; }
+
+  /* ---------- Buttons ---------- */
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .btn {
+    border: none; cursor: pointer; font-family: inherit; font-size: .9rem;
+    padding: 9px 18px; border-radius: 9px; transition: filter .2s;
+  }
+  .btn.primary { background: var(--accent); color: #14140a; font-weight: 700; }
+  .btn.primary:hover { filter: brightness(1.15); }
+  .btn.ghost {
+    background: none; color: var(--accent-bright);
+    border: 1px dashed var(--accent);
+  }
+  .btn.ghost:hover { background: rgba(119,123,180,.15); }
+
+  /* ---------- Abgabe-Felder ---------- */
+  .fields { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 4px; }
+  .field {
+    flex: 1; min-width: 180px;
+    background: var(--bg-code); border: 1px solid #262b4a; border-radius: 10px;
+    color: var(--text); padding: 10px 14px; font-family: inherit; font-size: .92rem;
+    outline: none;
+  }
+  .field:focus { border-color: var(--accent); }
+
+  /* ---------- Ergebnis ---------- */
+  .result { margin-top: 12px; font-size: .92rem; }
+  .result .headline { font-weight: 600; margin-bottom: 6px; }
+  .result .headline.ok { color: var(--success); }
+  .result .headline.fail { color: var(--error); }
+  .result ul { list-style: none; margin: 4px 0; }
+  .result li { padding: 3px 0; display: flex; gap: 10px; align-items: flex-start; }
+  .result li .mark { font-weight: 700; }
+  .result li.ok .mark { color: var(--success); }
+  .result li.fail .mark { color: var(--error); }
+  .result li.fail { color: #c8cbe8; }
+
+  .hintbox {
+    background: rgba(240,180,41,.08); border-left: 4px solid var(--accent-warm);
+    padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 10px 0 2px; font-size: .9rem;
+  }
+  .solution {
+    background: var(--bg-code); border: 1px solid #262b4a; border-radius: 10px;
+    padding: 14px 16px; margin-top: 12px; overflow-x: auto;
+    font-family: 'Fira Code','Consolas',monospace; font-size: .84rem; line-height: 1.6;
+    white-space: pre-wrap; color: #dfe3ff;
+  }
+  [hidden] { display: none !important; }
+
+  footer { padding: 30px 20px 50px; color: var(--text-dim); font-size: .85rem; text-align: center; }
+  footer a { color: var(--accent-bright); }
+  .resetlink { margin-left: 18px; color: var(--text-dim); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" style="color:#f7df1e;font-weight:800;text-shadow:0 0 24px rgba(247,223,30,.35);">JS</div>
+  <h1>JS-<span>Übungsarena</span></h1>
+  <p>30 Übungen passend zur Lernwebsite (Kapitel 01–14): Lösung tippen, sofort selbst prüfen. Fortschritt und Entwürfe bleiben lokal in deinem Browser gespeichert.</p>
+  <span class="badge">🧩 let · prompt · if · &amp;&amp; || · Math · Schleifen · Arrays</span>
+  <div class="pwrap">
+    <div class="plabel"><span>Fortschritt</span><b id="pcount">0 / 30 gelöst</b></div>
+    <div class="pbar"><div class="pfill" id="pfill"></div></div>
+  </div>
+  <div class="howto">
+    <b>So funktioniert's:</b> Aufgabe lesen, deine Lösung im Editor eintippen, auf <b>Prüfen</b> klicken.
+    Die Arena prüft, ob alle Bausteine in deiner Lösung stecken (Tipp: erst denken, dann tippen).
+    Bei <b>Predict-Aufgaben</b> schreibst du die erwartete Ausgabe hinein, bei <b>Wissensfragen</b> kreuzt du an.
+    Der echte Test läuft in <b>VS Code mit Code Runner (▶)</b>: Was im Terminal steht, zählt!
+  </div>
+</header>
+
+<nav class="bnav">
+  <div class="container chips" id="chips"></div>
+</nav>
+
+<main class="container">
+  <div id="app"></div>
+</main>
+
+<section class="container" style="padding-bottom: 20px;">
+  <div class="block" id="abgabe">
+    <button class="block-btn" onclick="this.parentNode.classList.toggle('open')">
+      <span class="block-num">📋</span>
+      <span>Abgabe für die Lehrkraft<br><span class="meta">Fertig geübt? Abgabecode erzeugen und abschicken</span></span>
+      <span class="arrow">▼</span>
+    </button>
+    <div class="block-body">
+      <div class="task"><b>So gibst du ab:</b> Name (und Klasse) eintragen, auf <b>„Abgabecode erzeugen“</b> klicken und den Code kopieren.
+      Schick ihn an deine Lehrkraft (Teams, Mail oder wie abgesprochen). Der Code zeigt, welche Übungen du gelöst hast,
+      und ist per Prüfsumme gegen Veränderung geschützt. Später weitergeübt? Erzeuge einfach einen neuen Code.</div>
+      <div class="fields">
+        <input id="studentname" class="field" placeholder="Dein Name">
+        <input id="studentclass" class="field" placeholder="Klasse (z. B. 5G)">
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="makecode">Abgabecode erzeugen</button>
+        <button class="btn ghost" id="copycode" hidden>Code kopieren</button>
+      </div>
+      <textarea id="codeout" class="editor small" readonly hidden placeholder="Dein Abgabecode erscheint hier ..."></textarea>
+      <div class="result" id="codeinfo" hidden></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Diese Seite führt deinen Code nicht wirklich aus: Sie prüft per Mustererkennung, ob deine Lösung die wichtigsten Bausteine enthält.
+  Ob dein Programm wirklich läuft, zeigt der Start in <b>VS Code mit Code Runner</b>. Lehrmaterial: <a href="https://win-lee.github.io/javascriptcourse_4e/" target="_blank">Lernwebsite JavaScript-Basics</a>.
+  <span class="resetlink"><a href="#" id="resetall">Fortschritt zurücksetzen</a></span>
+</footer>
+
+<script>
+"use strict";
+
+/* =============== Daten =============== */
+
+const LERNURL = "https://win-lee.github.io/javascriptcourse_4e/";
+
+const BLOCKS = {
+  a: { name: "Block A", title: "Ausgaben & Variablen", chap: "Kapitel 01–02" },
+  b: { name: "Block B", title: "Eingaben & Rechnen", chap: "Kapitel 03 & 06" },
+  c: { name: "Block C", title: "Verzweigungen & Logik", chap: "Kapitel 04–05" },
+  d: { name: "Block D", title: "Zufallszahlen", chap: "Kapitel 07" },
+  e: { name: "Block E", title: "Schleifen", chap: "Kapitel 08–10" },
+  f: { name: "Block F", title: "Arrays", chap: "Kapitel 11–14" },
+  g: { name: "Block G", title: "Projekte", chap: "alles zusammen" }
+};
+
+const EX = [
+{
+  id: "ue1", block: "a", num: "Ü1", title: "Servas, Welt!", stars: 1, type: "code",
+  task: `Baue eine kleine Vorstellung: drei Variablen mit <b>let</b> (name, alter, hobby)
+  und gib sie in schönen Sätzen mit <b>+</b> aus, z. B. „Ich heiße ... und bin ... Jahre alt.“`,
+  hint: `Erst alle Variablen mit let anlegen, dann ausgeben. Verketten mit +: console.log("Ich heiße " + name);`,
+  ph: `let name = ""
+let alter = 0
+let hobby = ""
+
+// gib drei schoene Saetze aus
+`,
+  checks: [
+    { l: 'Variable name wird mit let angelegt', r: /\blet\s+name\b/ },
+    { l: 'Zweite Variable (alter oder hobby) wird angelegt', r: /\blet\s+(alter|hobby)\b/ },
+    { l: 'Strings und Variablen werden mit + verketted', r: /\+\s*\w+|\w+\s*\+/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+},
+{
+  id: "ue2", block: "a", num: "Ü2", title: "Rechenblatt", stars: 1, type: "code",
+  task: `Lege <code>let zahl1 = 12</code> und <code>let zahl2 = 5</code> an. Gib <b>Summe, Differenz, Produkt und Quotient</b> aus,
+  jeweils mit Text davor, z. B. „Summe: 17“. Rechnung in Klammern, damit Text und Mathe sich nicht in die Quere kommen!`,
+  hint: `console.log("Summe: " + (zahl1 + zahl2));`,
+  ph: `let zahl1 = 12
+let zahl2 = 5
+
+`,
+  checks: [
+    { l: 'zahl1 wird angelegt', r: /\blet\s+zahl1/ },
+    { l: 'zahl2 wird angelegt', r: /\blet\s+zahl2/ },
+    { l: 'Summe wird gerechnet: (zahl1 + zahl2)', r: /\(\s*zahl1\s*\+\s*zahl2\s*\)/ },
+    { l: 'Differenz wird gerechnet: (zahl1 - zahl2)', r: /\(\s*zahl1\s*-\s*zahl2\s*\)/ },
+    { l: 'Produkt wird gerechnet: (zahl1 * zahl2)', r: /\(\s*zahl1\s*\*\s*zahl2\s*\)/ },
+    { l: 'Quotient wird gerechnet: (zahl1 / zahl2)', r: /\(\s*zahl1\s*\/\s*zahl2\s*\)/ }
+  ]
+},
+{
+  id: "ue3", block: "a", num: "Ü3", title: "Typ-Falle: \"17\" + 1", stars: 2, type: "output",
+  task: `<b>Predict:</b> Was gibt dieses Programm aus? Drei Zeilen untereinander.
+  Erinnerung: prompt liefert immer Strings, und diese Variable wurde ohne Number() übernommen.`,
+  hint: `Bei + hängt JavaScript Strings einfach an. Bei * wandelt es automatisch in Zahlen um und rechnet.`,
+  code: `let alter = "17"
+let zahl = 17
+console.log(alter + 1)
+console.log(zahl + 1)
+console.log(alter * 2)`,
+  file: "typ-falle.js",
+  accept: ["171\n18\n34"]
+},
+{
+  id: "ue4", block: "a", num: "Ü4", title: "Bug-Hunt: kaputtes Programm", stars: 1, type: "choice",
+  task: `Dieses Programm crasht. Es enthält <b>genau 4 Fehler</b>. Kreuze sie an!`,
+  code: `// steckbrief.js, kaputte Version
+let name = "Kim"
+let alter = 16
+let name = "Alex"
+console.log("Ich heiße " + neme)
+console.log("Ich bin " + Alter + " Jahre alt."`,
+  file: "steckbrief.js (kaputt)",
+  hint: `Lies Zeile für Zeile: Wo kommt eine Variable doppelt mit let vor? Welche Namen sind sich fast zu ähnlich? Und schau auf die letzte Zeile ganz ans Ende.`,
+  options: [
+    { t: 'let name steht zweimal mit let da ("name has already been declared")', ok: true },
+    { t: 'neme ist ein Tippfehler, die Variable heißt name', ok: true },
+    { t: 'Alter ≠ alter: JavaScript unterscheidet Groß- und Kleinschreibung bei Variablen', ok: true },
+    { t: 'In der letzten Zeile fehlt die schließende Klammer von console.log(...)', ok: true },
+    { t: 'Die fehlenden Semikolons lassen das Programm abstürzen', ok: false },
+    { t: 'console.log darf nur einmal pro Programm vorkommen', ok: false },
+    { t: 'Die Zahl 16 gehört in Anführungszeichen: "16"', ok: false },
+    { t: 'Variablennamen dürfen niemals "name" heißen, das ist in JavaScript verboten', ok: false }
+  ]
+},
+{
+  id: "ue5", block: "a", num: "Ü5", title: "Zähler-Stafette", stars: 1, type: "code",
+  task: `Eine Variable <code>x</code> startet bei <b>5</b>. Dann passieren drei Dinge, nach jedem Schritt gibst du x aus:
+  1. mit <code>x++</code> um eins erhöhen, 2. um 10 erhöhen, 3. verdoppeln.`,
+  hint: `x = x + 10 heißt: nimm den alten Wert, zähle 10 dazu, speichere wieder in x. Verdoppeln: x = x * 2.`,
+  ph: `let x = 5
+console.log(x)
+
+`,
+  checks: [
+    { l: 'x startet bei 5', r: /\blet\s+x\s*=\s*5/ },
+    { l: 'x++ kommt vor', r: /\bx\+\+/ },
+    { l: 'x wächst um 10 (x = x + 10)', r: /x\s*=\s*x\s*\+\s*10/ },
+    { l: 'x wird verdoppelt (x = x * 2)', r: /x\s*=\s*x\s*\*\s*2/ },
+    { l: 'Zwischenschritte werden mit console.log ausgegeben', r: /console\.log[\s\S]*console\.log/ }
+  ]
+},
+
+{
+  id: "ue6", block: "b", num: "Ü6", title: "Servas + Name", stars: 1, type: "code",
+  task: `Das Programm fragt nach dem Namen und begrüßt die Person: „Servas Kim!“
+  Vergiss die zwei Zeilen für Eingaben nicht (require + prompt), wie in Lektion 03.`,
+  hint: `const prompt = require("prompt-sync")() gehört an den Anfang. Dann: let name = prompt("Wie heißt du: ");`,
+  ph: `const prompt = require("prompt-sync")()
+
+`,
+  checks: [
+    { l: 'prompt-sync wird eingebunden: require("prompt-sync")()', r: /require\(\s*"prompt-sync"\s*\)\s*\(\s*\)/ },
+    { l: 'Eingabe mit prompt("Frage: ")', r: /prompt\(\s*"/ },
+    { l: 'Der Name wird in den Begrüßungssatz verkettet', r: /\+\s*name\b|name\s*\+/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+},
+{
+  id: "ue7", block: "b", num: "Ü7", title: "Geburtsjahr-Rechner", stars: 2, type: "code",
+  task: `Das Programm fragt nach Name und Alter und berechnet das <b>Geburtsjahr</b> (2026 minus Alter).
+  Ausgabe: „Kim, dein Geburtsjahr ist: 2009“.
+  Achtung: Das Alter muss mit <code>Number()</code> in eine Zahl verwandelt werden, sonst rechnet JS mit Text!`,
+  hint: `let alter = Number(prompt("Wie alt bist du: "));  dann: let gebjahr = 2026 - alter;`,
+  ph: `const prompt = require("prompt-sync")()
+
+`,
+  checks: [
+    { l: 'Number() verwandelt die Eingabe in eine Zahl', r: /Number\(\s*prompt/ },
+    { l: 'Geburtsjahr wird berechnet (2026 - alter)', r: /2026\s*-\s*\w+/ },
+    { l: 'Das Ergebnis wird ausgegeben', r: /console\.log/ },
+    { l: 'Ausgabe wird mit + verkettet', r: /\+/ }
+  ]
+},
+{
+  id: "ue8", block: "b", num: "Ü8", title: "Euro → Dollar mit toFixed", stars: 2, type: "code",
+  task: `Das Programm fragt nach einem Betrag in Euro und rechnet ihn in Dollar um (Kurs: 1 Euro = 1.08 Dollar).
+  Ausgabe mit genau <b>2 Nachkommastellen</b>: „Das sind 21.60 Dollar.“`,
+  hint: `toFixed() gehört an die Zahl: dollar.toFixed(2). Ohne wird aus 21.6 schnell 21.600000000000001.`,
+  ph: `const prompt = require("prompt-sync")()
+
+`,
+  checks: [
+    { l: 'Eingabe mit Number(prompt(...))', r: /Number\(\s*prompt/ },
+    { l: 'Umrechnung mit Kurs 1.08', r: /1\.08/ },
+    { l: 'Ausgabe mit genau 2 Nachkommastellen: toFixed(2)', r: /\.toFixed\(\s*2\s*\)/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+},
+{
+  id: "ue9", block: "b", num: "Ü9", title: "Rundungsfamilie (Predict)", stars: 2, type: "output",
+  task: `<b>Predict:</b> Was gibt dieses Programm aus? Drei Zeilen untereinander.`,
+  hint: `round = kaufmännisch (ab .5 auf), ceil = immer auf, floor = immer ab.`,
+  code: `let zahl = 7.5
+console.log(Math.round(zahl))
+console.log(Math.ceil(zahl))
+console.log(Math.floor(zahl))`,
+  file: "runden.js",
+  accept: ["8\n8\n7"]
+},
+
+{
+  id: "ue10", block: "c", num: "Ü10", title: "Kino-Ticketpreis", stars: 2, type: "code",
+  task: `Ein Kinosaal berechnet den Preis: <b>unter 6: gratis</b>, <b>6 bis 12: 4,50</b>,
+  <b>13 bis 17: 6,50</b>, <b>ab 18: 9,50</b>. Schreibe das Programm mit der Variable <code>alter</code>
+  und gib Preis und Grund aus. Reihenfolge: <b>eng nach weit</b>!`,
+  hint: `if (alter < 6) { ... } else if (alter <= 12) { ... } else if (alter <= 17) { ... } else { ... }`,
+  ph: `let alter = 14
+
+`,
+  checks: [
+    { l: 'Variable alter', r: /\b(let\s+)?alter\s*=/ },
+    { l: 'Bedingung "unter 6" zuerst', r: /<\s*6/ },
+    { l: 'else if für 6 bis 12', r: /else\s+if\s*\(\s*alter\s*<=\s*12/ },
+    { l: 'else if für 13 bis 17', r: /else\s+if\s*\(\s*alter\s*<=\s*17/ },
+    { l: 'else-Zweig für Vollpreis', r: /\belse\b(?!.*if)/ },
+    { l: 'Alle drei Preise kommen vor (4,50 / 6,50 / 9,50)', r: /4[.,]5[\s\S]*6[.,]5[\s\S]*9[.,]5/ }
+  ]
+},
+{
+  id: "ue11", block: "c", num: "Ü11", title: "Login mit &&", stars: 2, type: "code",
+  task: `Das Programm fragt Username und Passwort ab (richtige Werte: <code>admin</code> und <code>geheim</code>).
+  Nur wenn <b>beide</b> stimmen, kommt „Zugang gewährt“, sonst „Zugang verweigert“.
+  Beide Bedingungen in <b>einer</b> if-Abfrage mit <code>&amp;&amp;</code>!`,
+  hint: `if (username == "admin" && pw == "geheim") { ... } else { ... }`,
+  ph: `const prompt = require("prompt-sync")()
+
+`,
+  checks: [
+    { l: '&& verbindet die beiden Bedingungen', r: /&&/ },
+    { l: 'Username wird verglichen (== "admin")', r: /==\s*"admin"/ },
+    { l: 'Passwort wird verglichen (== "geheim")', r: /==\s*"geheim"/ },
+    { l: 'else-Zweig verweigert den Zugang', r: /\belse\b(?!.*if)/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+},
+{
+  id: "ue12", block: "c", num: "Ü12", title: "Reihenfolge-Falle (Predict)", stars: 2, type: "output",
+  task: `<b>Predict:</b> Zwei Zeilen: Zeile 1 = was gibt das Programm für <code>alter = 4</code> aus?
+  Zeile 2 = was <b>sollte</b> es ausgeben?`,
+  hint: `JavaScript prüft von oben nach unten: Die erste wahre Bedingung gewinnt, alles darunter wird übersprungen.`,
+  code: `let alter = 4
+if (alter <= 18) {
+  console.log("Jugendticket: 2,50 Euro")
+} else if (alter < 6) {
+  console.log("Gratis!")
+} else {
+  console.log("Vollpreis: 3,80 Euro")
+}`,
+  file: "kino.js (fehlerhaft)",
+  accept: [
+    "Jugendticket: 2,50 Euro\nGratis!",
+    "Jugendticket: 2.50 Euro\nGratis!"
+  ]
+},
+{
+  id: "ue13", block: "c", num: "Ü13", title: "Logik-Check: &&, ||, !=", stars: 2, type: "choice",
+  task: `<b>Kreuze alle wahren Aussagen an.</b> (Bei den beiden letzten Aussagen gilt überall: alter = 30.)`,
+  hint: `&& verlangt beide wahr, || reicht eine. Und schau ganz genau, was != bedeutet.`,
+  options: [
+    { t: '&& ist wahr, wenn beide Bedingungen wahr sind', ok: true },
+    { t: '|| ist wahr, wenn mindestens eine Bedingung wahr ist', ok: true },
+    { t: '!= heißt "größer als"', ok: false },
+    { t: 'if (alter >= 18 && alter <= 65) ist wahr für alter = 30', ok: true },
+    { t: 'if (alter < 18 || alter > 65) ist wahr für alter = 30', ok: false }
+  ]
+},
+
+{
+  id: "ue14", block: "d", num: "Ü14", title: "Würfelsimulator", stars: 1, type: "code",
+  task: `Das Programm simuliert einen Würfel: Bei jedem Start wird eine zufällige Zahl von <b>1 bis 6</b> ausgegeben.
+  Nutze das Muster aus Lektion 07.`,
+  hint: `Das Muster: Math.floor(Math.random() * OBERE_GRENZE) + 1. Für einen Würfel gehört eine 6 hinein.`,
+  ph: `// Wuerfeln von 1 bis 6
+
+`,
+  checks: [
+    { l: 'Math.random() kommt vor', r: /Math\.random\(\)/ },
+    { l: 'Mit 6 multipliziert', r: /\*\s*6/ },
+    { l: 'Math.floor schneidet die Kommastellen ab', r: /Math\.floor/ },
+    { l: '+1 schiebt in den Bereich 1 bis 6', r: /\+\s*1/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+},
+{
+  id: "ue15", block: "d", num: "Ü15", title: "Zufalls-Bereich (Ankreuzen)", stars: 1, type: "choice",
+  task: `<b>Predict:</b> Welche Zahlen können bei diesem Code erscheinen? Kreuze genau eine Antwort an.`,
+  hint: `Math.random() liefert 0 bis 0.999..., * 10 macht 0 bis 9.99..., floor schneidet ab, +1 schiebt hoch.`,
+  code: `let zuza = Math.floor(Math.random() * 10) + 1
+console.log(zuza)`,
+  file: "zufallsbereich.js",
+  options: [
+    { t: 'nur 0 bis 9', ok: false },
+    { t: '1 bis 10', ok: true },
+    { t: '0 bis 10', ok: false },
+    { t: '1 bis 9', ok: false }
+  ]
+},
+{
+  id: "ue16", block: "d", num: "Ü16", title: "Kopf oder Zahl", stars: 2, type: "code",
+  task: `Münzwurf: Das Programm würfelt zwischen <b>2</b> Möglichkeiten und gibt „Kopf“ (bei 1) oder „Zahl“ (bei 2) aus.`,
+  hint: `Erst würfeln (Math.floor(Math.random() * 2) + 1), dann mit if (wurf == 1) verzweigen.`,
+  ph: `// 1 = Kopf, 2 = Zahl
+
+`,
+  checks: [
+    { l: 'Zufallszahl mit Bereich 2 (* 2)', r: /\*\s*2/ },
+    { l: 'Math.floor rundet ab', r: /Math\.floor|Math\.round/ },
+    { l: 'Vergleich mit 1 (== 1)', r: /==\s*1/ },
+    { l: 'else-Zweig für Zahl', r: /\belse\b(?!.*if)/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+},
+
+{
+  id: "ue17", block: "e", num: "Ü17", title: "Countdown mit for", stars: 2, type: "code",
+  task: `Die Schleife zählt von <b>10 auf 1 runter</b>, danach steht groß „START!“.
+  Tipp: Schrittweite <code>i--</code> statt <code>i++</code>.`,
+  hint: `for (let i = 10; i >= 1; i--) { ... }`,
+  ph: `// Countdown von 10 auf 1, dann: START!
+
+`,
+  checks: [
+    { l: 'for-Schleife', r: /for\s*\(/ },
+    { l: 'Start bei 10', r: /i\s*=\s*10/ },
+    { l: 'Schrittweite i-- (rückwärts zählen)', r: /i\s*--/ },
+    { l: 'Bedingung läuft bis 1 (i >= 1 oder i > 0)', r: /i\s*>=\s*1|i\s*>\s*0/ },
+    { l: '„START!“ erscheint am Ende', r: /start/i }
+  ]
+},
+{
+  id: "ue18", block: "e", num: "Ü18", title: "Trace-Tabelle (Predict)", stars: 1, type: "output",
+  task: `<b>Predict:</b> Was gibt dieses Programm aus? Eine Zeile pro Schleifendurchlauf.`,
+  hint: `Zähle mit: 3, 4, 5, 6, 7. Und was passiert mit i = 8?`,
+  code: `for (let i = 3; i <= 7; i++) {
+  console.log(i * 2)
+}`,
+  file: "trace.js",
+  accept: ["6\n8\n10\n12\n14"]
+},
+{
+  id: "ue19", block: "e", num: "Ü19", title: "Summe 1 bis 100 mit while", stars: 3, type: "code",
+  task: `Berechne mit einer <b>while-Schleife</b> die Summe aller Zahlen von 1 bis 100 (Ergebnis: 5050).
+  Tipp: Du brauchst zwei wachsende Variablen: <code>i</code> zählt mit, <code>summe</code> sammelt.`,
+  hint: `Die zwei Wachstums-Muster aus dem Unterricht: i++ zählt weiter, summe = summe + i sammelt den aktuellen Wert ein.`,
+  ph: `// Summe aller Zahlen von 1 bis 100
+let i = 1
+let summe = 0
+
+`,
+  checks: [
+    { l: 'while-Schleife mit Bedingung', r: /while\s*\(/ },
+    { l: 'summe startet bei 0', r: /summe\s*=\s*0/ },
+    { l: 'summe sammelt: summe = summe + i', r: /summe\s*=\s*summe\s*\+\s*i/ },
+    { l: 'i++ im Schleifenkörper (sonst Endlosschleife!)', r: /i\+\+/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+},
+{
+  id: "ue20", block: "e", num: "Ü20", title: "Witzmaschine: Nochmal?-Muster", stars: 3, type: "code",
+  task: `Baue eine Witzmaschine nach dem <b>Nochmal?-Muster</b> aus Lektion 10: Sie erzählt einen Witz
+  und fragt dann „Noch einen? (ja/nein)“. Bei „ja“ kommt der nächste, bei „nein“ ist Schluss.`,
+  hint: `Der Bauplan: weiter startet mit "ja". while (weiter == "ja") { ...Witz... weiter = prompt("Noch einen? (ja/nein): ") }`,
+  ph: `const prompt = require("prompt-sync")()
+let weiter = "ja"
+
+`,
+  checks: [
+    { l: 'weiter startet mit "ja" (läuft mindestens einmal)', r: /weiter\s*=\s*"ja"/ },
+    { l: 'while (weiter == "ja")', r: /while\s*\(\s*weiter\s*==\s*"ja"\s*\)/ },
+    { l: 'Am Ende des Schleifenkörpers wird neu gefragt (weiter = prompt(...))', r: /weiter\s*=\s*prompt/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+},
+{
+  id: "ue21", block: "e", num: "Ü21", title: "for oder while? (Ankreuzen)", stars: 2, type: "choice",
+  task: `<b>Kreuze alle wahren Aussagen an.</b>`,
+  hint: `Eine Schleife kennt die Anzahl, die andere nur eine Bedingung. Und was passiert, wenn eine while-Schleife nie „satt“ wird?`,
+  options: [
+    { t: 'for passt, wenn du weißt, wie oft die Schleife laufen soll', ok: true },
+    { t: 'while passt, wenn du nur eine Bedingung kennst', ok: true },
+    { t: 'Bei while gehört das Erhöhen der Zählvariable in den Schleifenkörper', ok: true },
+    { t: 'Vergisst man bei while das Erhöhen, entsteht eine Endlosschleife', ok: true },
+    { t: 'In for-Schleifen darf kein console.log stehen', ok: false }
+  ]
+},
+
+{
+  id: "ue22", block: "f", num: "Ü22", title: "Klassenliste", stars: 2, type: "code",
+  task: `Erstelle ein Array mit drei Namen und gib mit einer for-Schleife für jede Person aus:
+  „Leon ist in der Klasse“. Erinnerung: Der Index beginnt bei 0, die Schleife läuft bis <code>i &lt; namen.length</code>.`,
+  hint: `for (let i = 0; i < namen.length; i++) { console.log(namen[i] + " ist in der Klasse"); }`,
+  ph: `let namen = ["", "", ""]
+
+`,
+  checks: [
+    { l: 'Array mit Namen (in eckigen Klammern)', r: /=\s*\[\s*"/ },
+    { l: '.length als Schleifen-Grenze', r: /\.length/ },
+    { l: 'for-Schleife', r: /for\s*\(/ },
+    { l: 'Elemente über den Index (namen[i])', r: /namen\s*\[\s*i\s*\]/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+},
+{
+  id: "ue23", block: "f", num: "Ü23", title: "Einkaufsliste mit push", stars: 2, type: "code",
+  task: `Starte mit einem <b>leeren Array</b> und füge mit <code>.push()</code> drei Einkäufe dazu.
+  Gib danach aus, wie viele Dinge auf der Liste stehen, und dann die Liste selbst.`,
+  hint: `Leeres Array: let einkauf = []. Dann dreimal einkauf.push("..."). Die Anzahl liefert einkauf.length.`,
+  ph: `let einkauf = []
+
+`,
+  checks: [
+    { l: 'Array startet leer ([])', r: /=\s*\[\s*\]/ },
+    { l: '.push() fügt Elemente hinzu', r: /\.push\(/ },
+    { l: '.length zählt die Elemente', r: /\.length/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+},
+{
+  id: "ue24", block: "f", num: "Ü24", title: "Index-Falle (Predict)", stars: 2, type: "output",
+  task: `<b>Predict:</b> Was gibt dieses Programm aus? Drei Zeilen untereinander.`,
+  hint: `Das Zählen beginnt bei 0. Was ist also das Element mit Index 1?`,
+  code: `let fruechte = ["Apfel", "Banane", "Kiwi"]
+console.log(fruechte[1])
+console.log(fruechte.length)
+console.log(fruechte[0])`,
+  file: "index-falle.js",
+  accept: ["Banane\n3\nApfel"]
+},
+{
+  id: "ue25", block: "f", num: "Ü25", title: "Zahlen sortieren", stars: 3, type: "code",
+  task: `Erstelle ein Array mit mindestens 5 Zahlen. Gib es <b>aufsteigend</b> sortiert aus,
+  dann <b>absteigend</b>. Bei Zahlen gehört immer die Vergleichsfunktion in .sort()!`,
+  hint: `Aufsteigend: zahlen.sort((a, b) => a - b). Absteigend: einfach die Subtraktion umdrehen.`,
+  ph: `let zahlen = [8, 12, 67, 6, 1, 19, 1312]
+
+`,
+  checks: [
+    { l: 'Array mit Zahlen', r: /\[\s*\d+\s*,/ },
+    { l: '.sort() kommt vor', r: /\.sort\(/ },
+    { l: 'Vergleichsfunktion aufsteigend: a - b', r: /a\s*-\s*b/ },
+    { l: 'Vergleichsfunktion absteigend: b - a', r: /b\s*-\s*a/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+},
+{
+  id: "ue26", block: "f", num: "Ü26", title: "Archiv-Suche", stars: 3, type: "code",
+  task: `Erstelle ein Array mit Filmen und frage per prompt nach einem Film.
+  Wenn er im Archiv ist: „X ist im Archiv, Position: Y“ (mit .indexOf()).
+  Sonst: „Leider nicht im Archiv“ (dafür brauchst du .includes() und eine if/else-Abfrage).`,
+  hint: `if (filme.includes(suche)) { ... } else { ... }. Die Position liefert filme.indexOf(suche).`,
+  ph: `const prompt = require("prompt-sync")()
+let filme = ["", "", "", "", ""]
+
+`,
+  checks: [
+    { l: 'prompt-sync eingebunden', r: /require\(\s*"prompt-sync"/ },
+    { l: '.includes() prüft, ob der Film existiert', r: /\.includes\(/ },
+    { l: '.indexOf() findet die Position', r: /\.indexOf\(/ },
+    { l: 'else-Zweig für "nicht gefunden"', r: /\belse\b(?!.*if)/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+},
+
+{
+  id: "ue27", block: "g", num: "Ü27", title: "Notendurchschnitt", stars: 3, type: "code",
+  task: `Das Programm sammelt Noten: Solange etwas eingegeben wird (leere Eingabe beendet, wie in Lektion 12),
+  landet jede Note per <code>Number()</code> und <code>.push()</code> im Array.
+  Am Ende: Anzahl der Noten und der <b>Durchschnitt mit toFixed(2)</b>.
+  Tipp: Für die Summe brauchst du eine Schleife über das Array.`,
+  hint: `Das Muster aus Lektion 12: while (eingabe != "") mit if (eingabe != "") im Körper.
+  Danach: for (let i = 0; i < noten.length; i++) { summe = summe + noten[i] } und teilen durch noten.length.`,
+  ph: `const prompt = require("prompt-sync")()
+let noten = []
+let eingabe
+let summe = 0
+
+`,
+  checks: [
+    { l: 'while-Schleife läuft bis zur leeren Eingabe', r: /while\s*\(\s*eingabe\s*!=\s*""/ },
+    { l: 'Array startet leer', r: /=\s*\[\s*\]/ },
+    { l: 'Noten landen mit .push() im Array', r: /\.push\(/ },
+    { l: 'Die Summe wird über .length als Schleifen-Grenze berechnet', r: /\.length/ },
+    { l: 'Durchschnitt mit toFixed(2) ausgegeben', r: /\.toFixed\(\s*2\s*\)/ }
+  ]
+},
+{
+  id: "ue28", block: "g", num: "Ü28", title: "Sechser zählen (100 Würfe)", stars: 3, type: "code",
+  task: `Das Programm würfelt <b>100-mal</b> (for-Schleife) und zählt mit einer eigenen Variable,
+  wie oft eine <b>6</b> fällt. Am Ende: „Du hast X Sechser gewürfelt!“
+  Tipp: Der Zähler ist eine Variable, die bei Treffern wächst, genau wie summe in Ü19.`,
+  hint: `let zaehler = 0. Im Schleifenkörper würfeln, dann: if (wurf == 6) { zaehler = zaehler + 1 }.`,
+  ph: `let zaehler = 0
+
+`,
+  checks: [
+    { l: 'for-Schleife für die 100 Würfe', r: /for\s*\(/ },
+    { l: 'Math.random() würfelt', r: /Math\.random\(\)/ },
+    { l: 'Würfel-Bereich 1 bis 6 (* 6)', r: /\*\s*6/ },
+    { l: 'Vergleich mit 6 (== 6)', r: /==\s*6/ },
+    { l: 'Zähler wächst (zaehler = zaehler + 1)', r: /zaehler\s*=\s*zaehler\s*\+\s*1/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+},
+{
+  id: "ue29", block: "g", num: "Ü29", title: "Mini-Quiz mit Punkten", stars: 3, type: "code",
+  task: `Baue ein Quiz mit <b>3 Fragen</b> (per prompt). Jede richtige Antwort gibt einen Punkt.
+  Am Ende: „Du hast X von 3 Punkten“ und eine Bewertung: 3 = „Genie!“, 2 = „Stark!“, weniger = „Weiter üben!“
+  Tipp: punkte startet bei 0 und wächst bei Treffern, wie der Sechser-Zähler in Ü28.`,
+  hint: `let punkte = 0. Nach jeder Antwort: if (antwort == "...") { punkte = punkte + 1 }.`,
+  ph: `const prompt = require("prompt-sync")()
+let punkte = 0
+
+`,
+  checks: [
+    { l: 'punkte startet bei 0', r: /punkte\s*=\s*0\b/ },
+    { l: 'Zähler wächst: punkte = punkte + 1', r: /punkte\s*=\s*punkte\s*\+\s*1/ },
+    { l: 'Fragen per prompt', r: /prompt\(/ },
+    { l: 'Bewertung mit if/else', r: /\belse\b(?!.*if)/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+},
+{
+  id: "ue30", block: "g", num: "Ü30", title: "Abschlussprojekt: Mein kleines Programm", stars: 3, type: "code",
+  task: `Das große Finale, jede/r baut ein eigenes kleines Programm mit allem aus dem Jahr. Pflichtelemente:
+  <ul>
+    <li>Begrüßung per prompt (Kapitel 03)</li>
+    <li>eine if-Verzweigung, z. B. je nach Alter ein anderer Satz (Kapitel 04)</li>
+    <li>eine Glückszahl mit Math.random() (Kapitel 07)</li>
+    <li>eine Schleife, z. B. 3 Programmvorschläge oder Ziele (Kapitel 08–10)</li>
+    <li>ein Array, z. B. eine Liste deiner Ziele (Kapitel 11)</li>
+    <li>eine Verabschiedung am Ende</li>
+  </ul>`,
+  hint: `Baue es Stück für Stück und teste nach jedem Schritt mit Code Runner. Erst Begrüßung, dann Verzweigung, dann Zufall, dann Array mit Schleife.`,
+  ph: `const prompt = require("prompt-sync")()
+
+`,
+  checks: [
+    { l: 'Eingabe mit prompt', r: /prompt\(/ },
+    { l: 'if-Verzweigung', r: /if\s*\(/ },
+    { l: 'Zufallszahl mit Math.random()', r: /Math\.random\(\)/ },
+    { l: 'Schleife (for oder while)', r: /for\s*\(|while\s*\(/ },
+    { l: 'Array im Programm', r: /=\s*\[/ },
+    { l: 'Ausgabe mit console.log', r: /console\.log/ }
+  ]
+}
+];
+
+/* =============== Engine =============== */
+
+const KEY = "jsueb-v1";
+let store = { solved: {}, drafts: {}, picks: {}, name: "", klasse: "" };
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) store = Object.assign(store, JSON.parse(raw));
+} catch (e) {}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+}
+
+function norm(s) {
+  return s.replace(/<br\s*\/?>/gi, "\n")
+    .split("\n")
+    .map(l => l.replace(/\s+/g, " ").trim())
+    .filter(l => l.length > 0)
+    .join("\n");
+}
+
+function stripComments(code) {
+  return code
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .split("\n").map(l => l.replace(/^\s*\/\/.*$/, "").replace(/^\s*#.*$/, "").replace(/\s\/\/[^"']*$/, "")).join("\n");
+}
+
+const starSpan = n => `<span class="stars">${"★".repeat(n)}</span>`;
+const typeIcon = t => t === "code" ? "✏️ Code" : (t === "output" ? "🔮 Predict" : "☑️ Ankreuzen");
+
+function codewin(file, code) {
+  return `<div class="codewin"><div class="codetitle"><span class="dots"><i></i><i></i><i></i></span>${file}</div><pre class="codeblock"></pre></div>`;
+}
+
+function render() {
+  const app = document.getElementById("app");
+  let html = "";
+  const blockOrder = ["a", "b", "c", "d", "e", "f", "g"];
+  for (const bk of blockOrder) {
+    const meta = BLOCKS[bk];
+    const exs = EX.filter(e => e.block === bk);
+    html += `<section class="block" id="block-${bk}">`;
+    html += `<button class="block-btn" onclick="this.parentNode.classList.toggle('open')">`;
+    html += `<span class="block-num">${bk.toUpperCase()}</span>`;
+    html += `<span>${meta.title}<br><span class="meta">${meta.name} · ${meta.chap}</span></span>`;
+    html += `<span class="arrow">▼</span></button>`;
+    html += `<div class="block-body">`;
+    html += `<p class="block-link">📦 Stoff dazu: <a href="${LERNURL}" target="_blank">${meta.chap} auf der Lernwebsite ↗</a></p>`;
+    for (const ex of exs) {
+      html += renderCard(ex);
+    }
+    html += `</div></section>`;
+  }
+  app.innerHTML = html;
+
+  // Code-Blöcke und Solutions als Text setzen (kein HTML-Injection-Risiko)
+  document.querySelectorAll(".card").forEach(card => {
+    const id = card.dataset.id;
+    const ex = EX.find(e => e.id === id);
+    const cb = card.querySelector("pre.codeblock");
+    if (cb && ex.code) cb.textContent = ex.code;
+    wireCard(card, ex);
+  });
+  updateProgress();
+}
+
+function renderCard(ex) {
+  let inner = `<article class="card ${store.solved[ex.id] ? "done" : ""}" data-id="${ex.id}">`;
+  inner += `<div class="card-head">
+    <span class="card-num">${ex.num}</span>
+    <span class="card-title">${ex.title}</span>
+    ${starSpan(ex.stars)}
+    <span class="typeicon">${typeIcon(ex.type)}</span>
+    <span class="solved-badge">✓ gelöst</span>
+  </div>`;
+  inner += `<div class="task">${ex.task}</div>`;
+  if (ex.code) inner += codewin(ex.file || "beispiel.js", ex.code);
+  inner += `<div class="hintbox" hidden>💡 ${ex.hint || ""}</div>`;
+
+  if (ex.type === "code") {
+    inner += `<textarea class="editor" spellcheck="false" placeholder="Deine Lösung ..."></textarea>`;
+  } else if (ex.type === "output") {
+    inner += `<textarea class="editor small" spellcheck="false" placeholder="Deine erwartete Ausgabe, eine Zeile pro Ausgabe ..."></textarea>`;
+  } else if (ex.type === "choice") {
+    inner += `<div class="choices">`;
+    ex.options.forEach((o, i) => {
+      const checked = (store.picks[ex.id] || []).includes(i) ? "checked" : "";
+      inner += `<label><input type="checkbox" data-idx="${i}" ${checked}><span>${o.t}</span></label>`;
+    });
+    inner += `</div>`;
+  }
+  inner += `<div class="actions">
+      <button class="btn primary act-check">Prüfen</button>
+      <button class="btn ghost act-hint">Tipp</button>
+    </div>
+    <div class="result" hidden></div>
+  </article>`;
+  return inner;
+}
+
+function wireCard(card, ex) {
+  const editor = card.querySelector("textarea.editor");
+  if (editor) {
+    editor.value = store.drafts[ex.id] || (ex.ph || "");
+    let t = null;
+    editor.addEventListener("input", () => {
+      store.drafts[ex.id] = editor.value;
+      clearTimeout(t);
+      t = setTimeout(save, 400);
+    });
+    editor.addEventListener("keydown", ev => {
+      if (ev.key === "Tab") {
+        ev.preventDefault();
+        const s = editor.selectionStart, e2 = editor.selectionEnd;
+        editor.value = editor.value.slice(0, s) + "  " + editor.value.slice(e2);
+        editor.selectionStart = editor.selectionEnd = s + 2;
+      }
+    });
+  }
+  card.querySelectorAll(".choices input").forEach(cb => {
+    cb.addEventListener("change", () => {
+      const picked = [...card.querySelectorAll(".choices input:checked")].map(x => Number(x.dataset.idx));
+      store.picks[ex.id] = picked;
+      save();
+    });
+  });
+  card.querySelector(".act-check").addEventListener("click", () => runCheck(card, ex));
+  card.querySelector(".act-hint").addEventListener("click", () => {
+    const h = card.querySelector(".hintbox");
+    h.hidden = !h.hidden;
+  });
+}
+
+function runCheck(card, ex) {
+  const result = card.querySelector(".result");
+  const editor = card.querySelector("textarea.editor");
+  let ok = false;
+  let html = "";
+
+  if (ex.type === "code") {
+    const stripped = stripComments(editor.value);
+    html = `<div class="headline">Prüfprotokoll:</div><ul>`;
+    ex.checks.forEach(c => {
+      const pass = c.r.test(stripped);
+      html += `<li class="${pass ? "ok" : "fail"}"><span class="mark">${pass ? "✓" : "✗"}</span><span>${c.l}</span></li>`;
+    });
+    ok = ex.checks.every(c => c.r.test(stripped));
+    html += `</ul>`;
+  } else if (ex.type === "output") {
+    const got = norm(editor.value);
+    ok = ex.accept.map(a => norm(a)).includes(got);
+    html = ok
+      ? `<div class="headline ok">✓ Genau richtig! Deine Vorhersage stimmt.</div>`
+      : `<div class="headline fail">✗ Noch nicht ganz.</div> Vergleiche Zeile für Zeile mit dem Code. Eine Zeile pro Ausgabe, ohne &lt;br&gt;, Groß-/Kleinschreibung zählt.`;
+  } else if (ex.type === "choice") {
+    const picked = [...card.querySelectorAll(".choices input:checked")].map(x => Number(x.dataset.idx)).sort((a, b) => a - b);
+    const correct = ex.options.map((o, i) => o.ok ? i : -1).filter(i => i >= 0).sort((a, b) => a - b);
+    ok = picked.length === correct.length && picked.every((v, i) => v === correct[i]);
+    html = ok
+      ? `<div class="headline ok">✓ Richtig angekreuzt!</div>`
+      : `<div class="headline fail">✗ Die Auswahl stimmt noch nicht ganz.</div> Schau dir die Aussagen nochmal in Ruhe an, wirklich <b>alle</b> richtigen ankreuzen!`;
+  }
+
+  if (ok) {
+    if (!store.solved[ex.id]) {
+      store.solved[ex.id] = true;
+      save();
+    }
+    card.classList.add("done");
+    html += `<div class="headline ok" style="margin-top:8px">🎉 Übung geschafft! Dein Fortschritt ist gespeichert.</div>`;
+  }
+  result.innerHTML = html;
+  result.hidden = false;
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = EX.length;
+  const done = EX.filter(e => store.solved[e.id]).length;
+  document.getElementById("pcount").textContent = `${done} / ${total} gelöst`;
+  document.getElementById("pfill").style.width = (100 * done / total) + "%";
+  document.querySelectorAll(".chip").forEach(chip => {
+    const bk = chip.dataset.block;
+    const exs = EX.filter(e => e.block === bk);
+    const d = exs.filter(e => store.solved[e.id]).length;
+    chip.querySelector(".cnt").innerHTML = `<b>${d}</b>/${exs.length}`;
+  });
+}
+
+function renderChips() {
+  const chips = document.getElementById("chips");
+  let html = "";
+  for (const bk of ["a", "b", "c", "d", "e", "f", "g"]) {
+    const m = BLOCKS[bk];
+    html += `<a class="chip" href="#block-${bk}" data-block="${bk}">${m.name}: ${m.title} <span class="cnt"></span></a>`;
+  }
+  chips.innerHTML = html;
+}
+
+document.getElementById("resetall").addEventListener("click", ev => {
+  ev.preventDefault();
+  if (confirm("Wirklich den ganzen Fortschritt und alle Entwürfe löschen?")) {
+    store = { solved: {}, drafts: {}, picks: {} };
+    save();
+    render();
+  }
+});
+
+/* =============== Abgabecode =============== */
+
+const SEED = "4e-js-uebungen-2026";
+
+function fnv1a(str, seed) {
+  let h = seed >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function checksum(str) {
+  return fnv1a(str, 2166136261).toString(16).padStart(8, "0") +
+         fnv1a(str.split("").reverse().join(""), 2166136261).toString(16).padStart(8, "0");
+}
+
+function utf8ToB64(s) {
+  const bytes = new TextEncoder().encode(s);
+  let bin = "";
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin);
+}
+
+function b64ToUtf8(b64) {
+  const bin = atob(b64);
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+}
+
+function nowLocal() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+function buildCode() {
+  const name = document.getElementById("studentname").value.trim();
+  if (!name) { alert("Bitte zuerst deinen Namen eintragen."); return null; }
+  const klasse = document.getElementById("studentclass").value.trim();
+  const s = EX.map(e => store.solved[e.id] ? 1 : 0).join("");
+  const payload = JSON.stringify({ n: name, c: klasse, d: nowLocal(), s: s });
+  const b64 = utf8ToB64(payload).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+  const code = "JSUEB-" + b64;
+  return code + "." + checksum(code + SEED);
+}
+
+function wireAbgabe() {
+  const nameEl = document.getElementById("studentname");
+  const classEl = document.getElementById("studentclass");
+  const out = document.getElementById("codeout");
+  const info = document.getElementById("codeinfo");
+  const copyBtn = document.getElementById("copycode");
+
+  nameEl.value = store.name || "";
+  classEl.value = store.klasse || "";
+  nameEl.addEventListener("input", () => { store.name = nameEl.value; save(); });
+  classEl.addEventListener("input", () => { store.klasse = classEl.value; save(); });
+
+  document.getElementById("makecode").addEventListener("click", () => {
+    const code = buildCode();
+    if (!code) return;
+    out.value = code;
+    out.hidden = false;
+    copyBtn.hidden = false;
+    const solvedNums = EX.filter(e => store.solved[e.id]).map(e => e.num);
+    const cnt = solvedNums.length;
+    info.hidden = false;
+    info.innerHTML = (cnt === 0)
+      ? `<div class="headline fail">⚠️ Noch 0 von 30 Übungen gelöst.</div> Der Code ist trotzdem gültig, aber übe erst ein bisschen!`
+      : `<div class="headline ok">✓ Code erzeugt: ${cnt} / 30 Übungen drin (${solvedNums.join(", ")}).</div>
+         Schicke ihn an deine Lehrkraft. Später weitergeübt? Einfach einen neuen Code erzeugen!`;
+  });
+
+  copyBtn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(out.value); }
+    catch (e) { out.select(); document.execCommand("copy"); }
+    copyBtn.textContent = "Kopiert ✓";
+    setTimeout(() => { copyBtn.textContent = "Code kopieren"; }, 2000);
+  });
+}
+
+renderChips();
+render();
+wireAbgabe();
+</script>
+</body>
+</html>
